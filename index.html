@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movement OS | KIN-013 Phase 4 (Week 11)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #050505; color: #ffffff; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333333; border-radius: 0; }
+        ::-webkit-scrollbar-thumb:hover { background: #555555; }
+        .phase-content { display: none; }
+        .phase-content.active { display: block; animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .clock-display { font-family: 'Courier New', Courier, monospace; letter-spacing: 0.1em; }
+        .ra-module { display: none; }
+        body.ra-active .ra-module { display: block; animation: fadeIn 0.3s ease-in; }
+        .ra-toggle-btn.active { background-color: #1e3a8a; border-color: #3b82f6; color: #ffffff; }
+        input[type="checkbox"] { appearance: none; background-color: #050505; margin: 0; font: inherit; color: currentColor; width: 1.25em; height: 1.25em; border: 1px solid #333333; display: grid; place-content: center; border-radius: 0; }
+        input[type="checkbox"]::before { content: ""; width: 0.65em; height: 0.65em; transform: scale(0); transition: 120ms transform ease-in-out; box-shadow: inset 1em 1em white; background-color: white; transform-origin: center; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+        input[type="checkbox"]:checked::before { transform: scale(1); }
+    </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <aside class="w-full md:w-80 border-b md:border-b-0 md:border-r border-[#333333] bg-[#050505] p-8 flex flex-col overflow-y-auto">
+        <div class="mb-8">
+            <p class="text-xs tracking-widest text-gray-500 font-bold uppercase mb-2">Protocol</p>
+            <h1 class="text-2xl text-white">KIN-013_P4_W11</h1>
+            <p class="text-sm text-gray-400 mt-2">Phase 4: The Circuit (Props)</p>
+        </div>
+
+        <div class="mb-8 border border-[#333333] bg-[#111111] p-6">
+            <h3 class="text-xs uppercase tracking-widest text-gray-500 mb-4">Session Clock</h3>
+            <div id="timerDisplay" class="clock-display text-4xl text-white mb-6 text-center">00:00</div>
+            <div class="flex space-x-4">
+                <button id="startBtn" onclick="toggleTimer()" class="flex-1 border border-[#333333] bg-[#050505] hover:bg-[#222222] transition-colors py-2 text-sm font-semibold tracking-wide">START</button>
+                <button onclick="resetTimer()" class="flex-1 border border-[#333333] bg-[#050505] hover:bg-[#222222] transition-colors py-2 text-sm font-semibold tracking-wide text-gray-500">RESET</button>
+            </div>
+        </div>
+
+        <div class="mb-8 border border-[#333333] p-6 bg-[#0a0a0a]">
+            <button id="raToggleBtn" onclick="toggleRA()" class="ra-toggle-btn w-full border border-[#333333] bg-[#111111] transition-colors py-3 text-sm font-semibold tracking-wide text-gray-400">
+                [ ] RA OVERRIDE
+            </button>
+        </div>
+
+        <nav class="flex-1 space-y-4" id="nav-menu">
+            <button onclick="switchPhase('primer')" class="nav-btn w-full text-left p-4 border border-[#333333] bg-[#111111] hover:border-gray-500 transition-colors active-nav">
+                <span class="text-xs text-gray-500 block mb-1">0:00 - 10:00</span>
+                <span class="font-semibold tracking-wide">1. Primer (Jumpboard)</span>
+            </button>
+            <button onclick="switchPhase('anchor')" class="nav-btn w-full text-left p-4 border border-[#333333] hover:border-gray-500 transition-colors">
+                <span class="text-xs text-gray-500 block mb-1">10:00 - 25:00</span>
+                <span class="font-semibold tracking-wide">2. Anchor (Mat/Circle)</span>
+            </button>
+            <button onclick="switchPhase('crucible')" class="nav-btn w-full text-left p-4 border border-[#333333] hover:border-gray-500 transition-colors">
+                <span class="text-xs text-gray-500 block mb-1">25:00 - 40:00</span>
+                <span class="font-semibold tracking-wide">3. Crucible (Reformer)</span>
+            </button>
+            <button onclick="switchPhase('unwind')" class="nav-btn w-full text-left p-4 border border-[#333333] hover:border-gray-500 transition-colors">
+                <span class="text-xs text-gray-500 block mb-1">40:00 - 50:00</span>
+                <span class="font-semibold tracking-wide">4. Unwind (Cadillac)</span>
+            </button>
+        </nav>
+    </aside>
+
+    <main class="flex-1 bg-[#050505] p-8 md:p-16 overflow-y-auto" id="content-area">
+        
+        <!-- PHASE 1 -->
+        <div id="primer" class="phase-content active">
+            <h2 class="text-4xl mb-2">The Primer (Decompress)</h2>
+            <p class="text-gray-400 mb-12 uppercase tracking-widest text-sm">REFORMER: JUMPBOARD AEROBIC FLUSH</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-[#111111] border border-[#333333] p-8">
+                    <h3 class="text-xl mb-6 text-gray-300">Execution Steps</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Parallel Jumps (Continuous 2 mins).</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Transition mid-air to Single Leg Jumps.</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Running/Prancing flush.</span></li>
+                    </ul>
+                </div>
+                <div class="space-y-8">
+                    <div class="bg-[#111111] border border-[#333333] p-8">
+                        <h3 class="text-sm uppercase tracking-widest text-gray-500 mb-2">The Wolf Cue</h3>
+                        <p class="text-gray-200">Roll through the foot (toe, ball, heel) on every landing. Silent landings indicate perfect shock absorption.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border border-red-900/50 bg-[#110505] p-8 border-l-4 border-l-red-500">
+                <h3 class="text-red-500 font-bold uppercase tracking-widest text-sm mb-2">Safety Gate (QA Fail)</h3>
+                <p class="text-red-200 text-lg">Locking the knees mid-air and landing stiff, sending shockwaves into the lower back.</p>
+            </div>
+            <div class="ra-module border border-[#1e3a8a] bg-[#0a0f1c] p-8 mt-8 border-l-4 border-l-[#3b82f6]">
+                <h3 class="text-[#3b82f6] font-bold uppercase tracking-widest text-sm mb-4">RA OVERRIDE: PRIMER</h3>
+                <p class="text-gray-200 text-sm">Remove Jumpboard. Execute standard Footwork Flow. Jumping impact is strictly contraindicated for RA joint flares.</p>
+            </div>
+        </div>
+
+        <!-- PHASE 2 -->
+        <div id="anchor" class="phase-content">
+            <h2 class="text-4xl mb-2">The Anchor (Stabilize)</h2>
+            <p class="text-gray-400 mb-12 uppercase tracking-widest text-sm">MAT: MAGIC CIRCLE AB 5 FLOW</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-[#111111] border border-[#333333] p-8">
+                    <h3 class="text-xl mb-6 text-gray-300">Execution Steps</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Circle in hands: Single Leg / Double Leg Stretch.</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Circle between ankles: Double Leg Lower Lift.</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Pass circle from hands to ankles continuously.</span></li>
+                    </ul>
+                </div>
+                <div class="space-y-8">
+                    <div class="bg-[#111111] border border-[#333333] p-8">
+                        <h3 class="text-sm uppercase tracking-widest text-gray-500 mb-2">The Wolf Cue</h3>
+                        <p class="text-gray-200">The prop forces bilateral symmetry. Squeeze the circle to activate the lats/adductors and deepen the core connection.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border border-red-900/50 bg-[#110505] p-8 border-l-4 border-l-red-500">
+                <h3 class="text-red-500 font-bold uppercase tracking-widest text-sm mb-2">Safety Gate (QA Fail)</h3>
+                <p class="text-red-200 text-lg">Dropping the head/shoulders during the prop transfer, breaking the continuous C-Curve.</p>
+            </div>
+            <div class="ra-module border border-[#1e3a8a] bg-[#0a0f1c] p-8 mt-8 border-l-4 border-l-[#3b82f6]">
+                <h3 class="text-[#3b82f6] font-bold uppercase tracking-widest text-sm mb-4">RA OVERRIDE: ANCHOR</h3>
+                <p class="text-gray-200 text-sm">Place circle between knees rather than ankles/hands to avoid squeezing with small, inflamed joints.</p>
+            </div>
+        </div>
+
+        <!-- PHASE 3 -->
+        <div id="crucible" class="phase-content">
+            <h2 class="text-4xl mb-2">The Crucible (Tax)</h2>
+            <p class="text-gray-400 mb-12 uppercase tracking-widest text-sm">REFORMER: LONG STRETCH FLOW</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-[#111111] border border-[#333333] p-8">
+                    <h3 class="text-xl mb-6 text-gray-300">Execution Steps</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Long Stretch (Plank press out/in).</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Melt hips into Down Stretch (Thoracic Extension).</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Pike up immediately into Up Stretch/Elephant.</span></li>
+                    </ul>
+                </div>
+                <div class="space-y-8">
+                    <div class="bg-[#111111] border border-[#333333] p-8">
+                        <h3 class="text-sm uppercase tracking-widest text-gray-500 mb-2">The Wolf Cue</h3>
+                        <p class="text-gray-200">Continuous chain from deep stabilization (Plank) to extension (Down) to deep flexion (Up). The carriage never stops.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border border-[#333333] bg-[#0a0a0a] p-8 mb-8">
+                <h3 class="text-gray-400 font-bold uppercase tracking-widest text-sm mb-2">Progression / Regression</h3>
+                <p class="text-gray-300"><span class="text-white font-semibold">Regression:</span> Take a 5-second kneeling rest between each variation to reset shoulder stabilizers.</p>
+            </div>
+            <div class="border border-red-900/50 bg-[#110505] p-8 border-l-4 border-l-red-500">
+                <h3 class="text-red-500 font-bold uppercase tracking-widest text-sm mb-2">Safety Gate (QA Fail)</h3>
+                <p class="text-red-200 text-lg">Sinking into the shoulder blades (winging) during the transitions due to serratus anterior fatigue.</p>
+            </div>
+            <div class="ra-module border border-[#1e3a8a] bg-[#0a0f1c] p-8 mt-8 border-l-4 border-l-[#3b82f6]">
+                <h3 class="text-[#3b82f6] font-bold uppercase tracking-widest text-sm mb-4">RA OVERRIDE: CRUCIBLE</h3>
+                <p class="text-gray-200 text-sm">Drop forearms to a sitting box on the carriage to eliminate extended wrist loading.</p>
+            </div>
+        </div>
+
+        <!-- PHASE 4 -->
+        <div id="unwind" class="phase-content">
+            <h2 class="text-4xl mb-2">The Integration (Unwind)</h2>
+            <p class="text-gray-400 mb-12 uppercase tracking-widest text-sm">CADILLAC: SEATED PUSH-THROUGH FLOW</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-[#111111] border border-[#333333] p-8">
+                    <h3 class="text-xl mb-6 text-gray-300">Execution Steps</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Seated forward push through (Spinal stretch).</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Stack up, press bar to ceiling (Shoulder mobility).</span></li>
+                        <li class="flex items-start gap-4"><input type="checkbox" class="mt-1 shrink-0 cursor-pointer"><span class="text-gray-300 leading-relaxed block">Sweep arms around in a massive circle.</span></li>
+                    </ul>
+                </div>
+                <div class="space-y-8">
+                    <div class="bg-[#111111] border border-[#333333] p-8">
+                        <h3 class="text-sm uppercase tracking-widest text-gray-500 mb-2">The Wolf Cue</h3>
+                        <p class="text-gray-200">Fluid articulation. Use the bar to assist the forward reach, and actively pull the bar up against the spring to open the chest.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border border-red-900/50 bg-[#110505] p-8 border-l-4 border-l-red-500">
+                <h3 class="text-red-500 font-bold uppercase tracking-widest text-sm mb-2">Safety Gate (QA Fail)</h3>
+                <p class="text-red-200 text-lg">Leaning back behind the sit-bones to push the bar up, compromising the vertical axis.</p>
+            </div>
+            <div class="ra-module border border-[#1e3a8a] bg-[#0a0f1c] p-8 mt-8 border-l-4 border-l-[#3b82f6]">
+                <h3 class="text-[#3b82f6] font-bold uppercase tracking-widest text-sm mb-4">RA OVERRIDE: INTEGRATION</h3>
+                <p class="text-gray-200 text-sm">Lighten spring tension to minimum. Avoid full gripping of the bar; use flat palms to push.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function switchPhase(phaseId) { document.querySelectorAll('.phase-content').forEach(el => el.classList.remove('active')); document.getElementById(phaseId).classList.add('active'); document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-[#111111]')); event.currentTarget.classList.add('bg-[#111111]'); }
+        let isRaActive = false; function toggleRA() { const btn = document.getElementById('raToggleBtn'); isRaActive = !isRaActive; if(isRaActive) { document.body.classList.add('ra-active'); btn.classList.add('active'); btn.innerText = '[X] RA OVERRIDE ACTIVE'; } else { document.body.classList.remove('ra-active'); btn.classList.remove('active'); btn.innerText = '[ ] RA OVERRIDE'; } }
+        let timerInterval; let seconds = 0; let isRunning = false;
+        function updateDisplay() { const mins = Math.floor(seconds / 60).toString().padStart(2, '0'); const secs = (seconds % 60).toString().padStart(2, '0'); document.getElementById('timerDisplay').innerText = `${mins}:${secs}`; }
+        function toggleTimer() { const btn = document.getElementById('startBtn'); if (isRunning) { clearInterval(timerInterval); btn.innerText = 'RESUME'; btn.classList.replace('text-red-500', 'text-white'); } else { timerInterval = setInterval(() => { seconds++; updateDisplay(); }, 1000); btn.innerText = 'PAUSE'; btn.classList.add('text-red-500'); } isRunning = !isRunning; }
+        function resetTimer() { clearInterval(timerInterval); seconds = 0; isRunning = false; updateDisplay(); const btn = document.getElementById('startBtn'); btn.innerText = 'START'; btn.classList.remove('text-red-500'); btn.classList.add('text-white'); }
+    </script>
+</body>
+</html>
